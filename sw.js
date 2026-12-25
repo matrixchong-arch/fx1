@@ -1,17 +1,18 @@
-/* FX1 service worker — generated at build time. */
-const VERSION = "fx1-0.2.0-b5bd933effbf";
+/* 密笺 service worker — generated at build time. */
+const VERSION = "mijian-2.0.0-141c97516494";
 const PRECACHE = [
   "./",
   "./assets/crypto.worker-CTpj_6E1.js",
-  "./assets/index-CyyKNyt9.css",
-  "./assets/index-Dlrfz8d4.js",
+  "./assets/index-BHeawIEB.css",
+  "./assets/index-CJSaxHSy.js",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
   "./icons/icon-maskable-512.png",
   "./index.html",
   "./manifest.webmanifest"
 ];
-const CACHE_PREFIX = 'fx1-precache-';
+const CACHE_PREFIX = 'mijian-precache-';
+const LEGACY_CACHE_PREFIX = 'fx1-precache-';
 const CACHE_NAME = CACHE_PREFIX + VERSION;
 
 self.addEventListener('install', (event) => {
@@ -30,7 +31,11 @@ self.addEventListener('activate', (event) => {
       .then((keys) =>
         Promise.all(
           keys
-            .filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME)
+            .filter(
+              (key) =>
+                (key.startsWith(CACHE_PREFIX) || key.startsWith(LEGACY_CACHE_PREFIX)) &&
+                key !== CACHE_NAME,
+            )
             .map((key) => caches.delete(key)),
         ),
       )

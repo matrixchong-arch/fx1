@@ -1,15 +1,15 @@
 {
-  "name": "FX1 短码密件",
-  "short_name": "FX1",
-  "description": "在浏览器本地把私密文字加密成 FX2 单条大码或分段 Base32 短码，兼容 FX1 旧码，手动通过聊天或短信传递。",
+  "name": "密笺",
+  "short_name": "密笺",
+  "description": "密笺：在浏览器本地把私密文字加密成 FX2 单条大码或分段 Base32 短码，兼容 FX1 旧码，手动通过聊天或短信传递。",
   "lang": "zh-CN",
   "dir": "ltr",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#f1ecdf",
-  "theme_color": "#15242d",
+  "background_color": "#0d242b",
+  "theme_color": "#0d242b",
   "categories": ["utilities", "security"],
   "icons": [
     {
