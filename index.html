@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"
+    />
+    <meta
+      name="description"
+      content="FX1 短码密件：在浏览器本地把私密文字加密成若干段 Base32 短码，手动通过短信或聊天传递。无后端、无账号、无 API Key。"
+    />
+    <meta name="theme-color" content="#15242d" />
+    <meta name="color-scheme" content="light" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="FX1" />
+    <title>FX1 短码密件 · 本地加密短码</title>
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+    <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+    <script type="module" crossorigin src="./assets/index-DAKS7W49.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-BNILNxw7.css">
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="hero">
+        <div class="hero-top">
+          <a class="brand" href="./" aria-label="FX1 短码密件">
+            <span class="brand-mark" aria-hidden="true">
+              <span class="brand-mark-bars"><i></i><i></i><i></i></span>
+              <span class="brand-mark-text">FX1</span>
+            </span>
+            <span class="brand-copy">
+              <span class="brand-kicker">本地加密 · Base32 短码</span>
+              <span class="brand-name">短码密件</span>
+            </span>
+          </a>
+          <div class="net-pill" id="net-pill" title="加解密均在当前设备完成">
+            <span class="net-dot" aria-hidden="true"></span>
+            <span id="net-text">本机运算</span>
+          </div>
+        </div>
+
+        <div class="hero-copy">
+          <p class="hero-eyebrow">FX1 / SEALED NOTE FOR SMS &amp; CHAT</p>
+          <h1>把私密文字，<br /><em>封进几段乱码。</em></h1>
+          <p class="hero-lede">
+            输入文字和双方共享的口令，在浏览器本地加密成几段看起来像乱码或 API Key 的短码。
+            手动粘到短信或聊天里发给对方；对方把短码粘回来、输入同一口令即可还原。
+          </p>
+        </div>
+
+        <div class="boundary-strip" role="note" aria-label="安全边界摘要">
+          <span class="boundary-chip">本地加密</span>
+          <span>不上传服务器</span>
+          <span class="dot-sep" aria-hidden="true">·</span>
+          <span>无账号</span>
+          <span class="dot-sep" aria-hidden="true">·</span>
+          <span>无 API Key</span>
+          <span class="boundary-warning">不是端到端加密通讯工具</span>
+        </div>
+      </header>
+
+      <main>
+        <nav class="tabs" role="tablist" aria-label="工作模式">
+          <button
+            class="tab is-active"
+            id="tab-encrypt"
+            type="button"
+            role="tab"
+            aria-selected="true"
+            aria-controls="panel-encrypt"
+            tabindex="0"
+            data-tab="encrypt"
+          >
+            <span class="tab-index">01</span>
+            <span class="tab-label">加密成短码</span>
+            <span class="tab-arrow" aria-hidden="true">→</span>
+          </button>
+          <button
+            class="tab"
+            id="tab-decrypt"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            aria-controls="panel-decrypt"
+            tabindex="-1"
+            data-tab="decrypt"
+          >
+            <span class="tab-index">02</span>
+            <span class="tab-label">短码还原</span>
+            <span class="tab-arrow" aria-hidden="true">←</span>
+          </button>
+        </nav>
+
+        <section
+          class="panel"
+          id="panel-encrypt"
+          role="tabpanel"
+          aria-labelledby="tab-encrypt"
+          tabindex="0"
+        >
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">ENCRYPT / 加密</p>
+              <h2>写一段话，封成短码</h2>
+            </div>
+            <p class="panel-desc">
+              Web Worker 中运行 Argon2id（64 MiB · 3 轮），再用 XChaCha20-Poly1305 加密并切段。
+            </p>
+          </div>
+
+          <form id="encrypt-form" class="form-card" novalidate autocomplete="off">
+            <div class="field">
+              <div class="field-top">
+                <label for="plaintext">正文</label>
+                <span class="counter" id="plaintext-count">0 字 · 0 字节</span>
+              </div>
+              <textarea
+                id="plaintext"
+                name="plaintext"
+                rows="5"
+                placeholder="输入要传给对方的私密文字…"
+                spellcheck="false"
+                autocapitalize="off"
+                autocomplete="off"
+              ></textarea>
+              <div class="field-foot">
+                <p class="hint" id="plaintext-budget">
+                  最多 9 段 / 702 字节（约 234 个汉字）。每段短码均为纯 GSM-7 字符，长度 ≤150。
+                </p>
+              </div>
+              <p class="field-warning" id="plaintext-warning" hidden></p>
+            </div>
+
+            <div class="field">
+              <div class="field-top">
+                <label for="encrypt-password">共享口令</label>
+                <button
+                  type="button"
+                  class="link-btn toggle-password"
+                  id="encrypt-password-toggle"
+                  aria-pressed="false"
+                  aria-controls="encrypt-password"
+                >
+                  显示
+                </button>
+              </div>
+              <input
+                id="encrypt-password"
+                name="encrypt-password"
+                type="password"
+                placeholder="只有你和对方知道的口令或一句暗语"
+                autocomplete="off"
+                autocapitalize="off"
+                autocorrect="off"
+                spellcheck="false"
+              />
+              <div class="strength" id="encrypt-strength" data-score="0">
+                <div class="strength-bars" aria-hidden="true">
+                  <span></span><span></span><span></span><span></span>
+                </div>
+                <span class="strength-label" id="encrypt-strength-label">未输入</span>
+              </div>
+              <p class="hint" id="encrypt-strength-hint">
+                建议至少 12 位，或一句只有你们知道的完整暗语。口令按 NFKC 归一化并去掉首尾空白。
+              </p>
+            </div>
+
+            <div class="alert alert--error" id="encrypt-error" role="alert" hidden></div>
+
+            <div
+              class="progress-panel"
+              id="encrypt-progress"
+              role="status"
+              aria-live="polite"
+              hidden
+            >
+              <div class="progress-top">
+                <span id="encrypt-progress-label">准备中…</span>
+                <span class="mono" id="encrypt-progress-percent">0%</span>
+              </div>
+              <progress id="encrypt-progress-bar" max="100" value="0">0%</progress>
+              <p class="progress-note">
+                Argon2id 在独立线程运行，页面不会卡住；进度按处理阶段估算。
+              </p>
+            </div>
+
+            <div class="actions">
+              <button type="submit" class="btn btn--primary" id="encrypt-submit">
+                加密并生成短码
+                <span class="btn-arrow" aria-hidden="true">→</span>
+              </button>
+              <button type="button" class="btn btn--quiet" id="encrypt-clear">清空输入</button>
+            </div>
+            <p class="action-note">
+              不会自动读取剪贴板，也不会自动发送。生成后请手动复制短码并发送。
+            </p>
+          </form>
+
+          <section class="result" id="encrypt-result" hidden aria-live="polite">
+            <div class="result-top">
+              <div>
+                <p class="eyebrow">SEALED / 已生成</p>
+                <h2 id="encrypt-summary">共 0 段 · 预计 0 条短信</h2>
+              </div>
+              <button type="button" class="btn btn--ghost" id="encrypt-copy-all">
+                复制全部
+              </button>
+            </div>
+
+            <div class="verify-card">
+              <div class="verify-main">
+                <span class="verify-label">安全校验码</span>
+                <strong class="verify-code mono" id="encrypt-checkcode">000 000</strong>
+              </div>
+              <div class="verify-meta">
+                <p>请通过另一渠道与对方核对这 6 位数字。</p>
+                <span class="meta-chip mono" id="encrypt-msgid">消息 ID · ------</span>
+              </div>
+            </div>
+
+            <p class="result-note">
+              每段都是一条独立短信长度（≤150 字符）。逐段复制发送即可，顺序不限；不要改动短码内容。
+            </p>
+            <ol class="segment-list" id="encrypt-segments"></ol>
+          </section>
+        </section>
+
+        <section
+          class="panel"
+          id="panel-decrypt"
+          role="tabpanel"
+          aria-labelledby="tab-decrypt"
+          tabindex="0"
+          hidden
+        >
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">DECRYPT / 还原</p>
+              <h2>粘回短码，还原原文</h2>
+            </div>
+            <p class="panel-desc">
+              可一次粘贴 1–N 段，自动识别 FX1 帧头；顺序、大小写、空白与重复段都不会妨碍还原。
+            </p>
+          </div>
+
+          <form id="decrypt-form" class="form-card" novalidate autocomplete="off">
+            <div class="field">
+              <div class="field-top">
+                <label for="codes">短码</label>
+                <span class="counter">支持多段混合粘贴</span>
+              </div>
+              <textarea
+                id="codes"
+                name="codes"
+                rows="6"
+                placeholder="粘贴 FX1-XXXXXX-1/N-… 短码。可含空格、换行、重复段或乱序。"
+                spellcheck="false"
+                autocapitalize="off"
+                autocomplete="off"
+              ></textarea>
+              <div
+                class="status-box"
+                id="decrypt-parse-status"
+                role="status"
+                aria-live="polite"
+                hidden
+              >
+                <div class="status-top">
+                  <strong id="decrypt-count">已收到 0/0 段</strong>
+                  <span class="status-badge" id="decrypt-badge"></span>
+                </div>
+                <p class="status-detail" id="decrypt-missing" hidden></p>
+                <p class="status-detail" id="decrypt-duplicate" hidden></p>
+                <p class="status-detail" id="decrypt-parse-detail" hidden></p>
+              </div>
+            </div>
+
+            <div class="field">
+              <div class="field-top">
+                <label for="decrypt-password">共享口令</label>
+                <button
+                  type="button"
+                  class="link-btn toggle-password"
+                  id="decrypt-password-toggle"
+                  aria-pressed="false"
+                  aria-controls="decrypt-password"
+                >
+                  显示
+                </button>
+              </div>
+              <input
+                id="decrypt-password"
+                name="decrypt-password"
+                type="password"
+                placeholder="输入与发送方约定的同一口令"
+                autocomplete="off"
+                autocapitalize="off"
+                autocorrect="off"
+                spellcheck="false"
+              />
+              <div class="strength" id="decrypt-strength" data-score="0">
+                <div class="strength-bars" aria-hidden="true">
+                  <span></span><span></span><span></span><span></span>
+                </div>
+                <span class="strength-label" id="decrypt-strength-label">未输入</span>
+              </div>
+              <p class="hint" id="decrypt-strength-hint">
+                口令用于派生解密密钥；校验失败时不会输出任何明文。
+              </p>
+            </div>
+
+            <div class="alert alert--error" id="decrypt-error" role="alert" hidden></div>
+
+            <div
+              class="progress-panel"
+              id="decrypt-progress"
+              role="status"
+              aria-live="polite"
+              hidden
+            >
+              <div class="progress-top">
+                <span id="decrypt-progress-label">准备中…</span>
+                <span class="mono" id="decrypt-progress-percent">0%</span>
+              </div>
+              <progress id="decrypt-progress-bar" max="100" value="0">0%</progress>
+              <p class="progress-note">
+                Argon2id 在独立线程运行，页面不会卡住；进度按处理阶段估算。
+              </p>
+            </div>
+
+            <div class="actions">
+              <button type="submit" class="btn btn--primary" id="decrypt-submit">
+                还原原文
+                <span class="btn-arrow" aria-hidden="true">→</span>
+              </button>
+              <button type="button" class="btn btn--quiet" id="decrypt-clear">清空输入</button>
+            </div>
+            <p class="action-note">
+              口令错误、短码被改动或消息损坏时，统一提示「口令错误或消息损坏」，不输出半截明文。
+            </p>
+          </form>
+
+          <section class="result" id="decrypt-result" hidden aria-live="polite">
+            <div class="result-top">
+              <div>
+                <p class="eyebrow">OPENED / 已还原</p>
+                <h2 id="decrypt-summary">原文</h2>
+              </div>
+              <button type="button" class="btn btn--ghost" id="decrypt-copy-plaintext">
+                复制原文
+              </button>
+            </div>
+
+            <div class="verify-card verify-card--compact">
+              <div class="verify-main">
+                <span class="verify-label">安全校验码</span>
+                <strong class="verify-code mono" id="decrypt-checkcode">000 000</strong>
+              </div>
+              <div class="verify-meta">
+                <p>请与发送方核对；一致才说明双方口令与消息匹配。</p>
+                <span class="meta-chip mono" id="decrypt-msgid">消息 ID · ------</span>
+              </div>
+            </div>
+
+            <pre class="plaintext-output" id="decrypt-plaintext"></pre>
+            <p class="result-note">
+              原文只显示在当前页面内存中，不写入 localStorage / sessionStorage，刷新或关闭页面即消失。
+            </p>
+          </section>
+        </section>
+
+        <section class="boundary-details" aria-labelledby="boundary-title">
+          <details open>
+            <summary id="boundary-title">
+              <span class="summary-mark" aria-hidden="true">!</span>
+              <span>安全边界与已知限制</span>
+              <span class="summary-hint">使用前请读</span>
+            </summary>
+            <ul class="boundary-list">
+              <li>
+                <strong>本地加密，不上传服务器。</strong>
+                密钥派生与加解密全部在当前浏览器完成；无后端、无账号、无 API Key，安装为 PWA 后可离线使用。
+              </li>
+              <li>
+                <strong>没有前向保密。</strong>
+                双方长期共享同一口令；每条消息随机生成 salt 与 nonce，但口令一旦泄露，截获的旧短码仍可能被解密。这不是端到端加密通讯软件。
+              </li>
+              <li>
+                <strong>元数据仍然可见。</strong>
+                短信或聊天平台能看到短码长度、段数、发送时间与双方身份；短码只是密文，不会伪装成普通文字。
+              </li>
+              <li>
+                <strong>安全取决于口令与设备。</strong>
+                弱口令可被离线暴力尝试；已失陷或被恶意脚本控制的浏览器/设备不在防护范围内。口令与明文仅在内存中处理，不写入 localStorage / sessionStorage，也不记录日志。
+              </li>
+              <li>
+                <strong>手动传递，自行清理。</strong>
+                请通过另一渠道告知口令，并核对 6 位安全校验码；短信和聊天记录可能被平台或对方设备留存。
+              </li>
+              <li>
+                <strong>容量限制。</strong>
+                最多 9 段 / 702 字节（约 234 个汉字）；内容更长时请直接用聊天 App 发送。
+              </li>
+            </ul>
+          </details>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <span class="footer-brand mono">FX1 v0.1.0</span>
+        <span>本地短码密件 · 无后端 · 无账号</span>
+        <span class="footer-note">协议 v1 · Argon2id + XChaCha20-Poly1305</span>
+      </footer>
+    </div>
+
+    <noscript>
+      <div class="noscript">本工具完全在浏览器本地加解密，需要启用 JavaScript 才能使用。</div>
+    </noscript>
+  </body>
+</html>
