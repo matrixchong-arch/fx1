@@ -1,7 +1,7 @@
 {
   "name": "FX1 短码密件",
   "short_name": "FX1",
-  "description": "在浏览器本地把私密文字加密成 Base32 短码，手动通过短信或聊天传递。",
+  "description": "在浏览器本地把私密文字加密成 FX2 单条大码或分段 Base32 短码，兼容 FX1 旧码，手动通过聊天或短信传递。",
   "lang": "zh-CN",
   "dir": "ltr",
   "start_url": "./",

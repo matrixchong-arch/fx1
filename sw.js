@@ -1,10 +1,10 @@
 /* FX1 service worker — generated at build time. */
-const VERSION = "fx1-0.1.0-d5ef40d51b76";
+const VERSION = "fx1-0.2.0-b5bd933effbf";
 const PRECACHE = [
   "./",
-  "./assets/crypto.worker-Ce4hlI02.js",
-  "./assets/index-BNILNxw7.css",
-  "./assets/index-DAKS7W49.js",
+  "./assets/crypto.worker-CTpj_6E1.js",
+  "./assets/index-CyyKNyt9.css",
+  "./assets/index-Dlrfz8d4.js",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
   "./icons/icon-maskable-512.png",

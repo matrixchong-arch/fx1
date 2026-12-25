@@ -9,7 +9,7 @@
     />
     <meta
       name="description"
-      content="FX1 短码密件：在浏览器本地把私密文字加密成若干段 Base32 短码，手动通过短信或聊天传递。无后端、无账号、无 API Key。"
+      content="FX1 短码密件：在浏览器本地把私密文字加密成 FX2 单条大码或分段短码（兼容 FX1 旧码），手动通过聊天或短信传递。无后端、无账号、无 API Key。"
     />
     <meta name="theme-color" content="#15242d" />
     <meta name="color-scheme" content="light" />
@@ -20,8 +20,8 @@
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
     <link rel="apple-touch-icon" href="./icons/icon-192.png" />
-    <script type="module" crossorigin src="./assets/index-DAKS7W49.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-BNILNxw7.css">
+    <script type="module" crossorigin src="./assets/index-Dlrfz8d4.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-CyyKNyt9.css">
   </head>
   <body>
     <div class="page-shell">
@@ -44,11 +44,11 @@
         </div>
 
         <div class="hero-copy">
-          <p class="hero-eyebrow">FX1 / SEALED NOTE FOR SMS &amp; CHAT</p>
-          <h1>把私密文字，<br /><em>封进几段乱码。</em></h1>
+          <p class="hero-eyebrow">FX1 / FX2 · SEALED NOTE FOR CHAT</p>
+          <h1>把私密文字，<br /><em>封成加密大码。</em></h1>
           <p class="hero-lede">
-            输入文字和双方共享的口令，在浏览器本地加密成几段看起来像乱码或 API Key 的短码。
-            手动粘到短信或聊天里发给对方；对方把短码粘回来、输入同一口令即可还原。
+            输入文字和双方共享的口令，在浏览器本地加密：800 个汉字以内生成一条 FX2 单条大码，
+            更长内容自动改用分段短码。手动粘到聊天或短信里发给对方；对方把短码粘回来、输入同一口令即可还原。
           </p>
         </div>
 
@@ -108,7 +108,7 @@
               <h2>写一段话，封成短码</h2>
             </div>
             <p class="panel-desc">
-              Web Worker 中运行 Argon2id（64 MiB · 3 轮），再用 XChaCha20-Poly1305 加密并切段。
+              Web Worker 中运行 Argon2id（64 MiB · 3 轮），再用 XChaCha20-Poly1305 加密：800 个汉字以内生成一条 FX2 单条大码，超出自动改用分段模式。
             </p>
           </div>
 
@@ -129,7 +129,7 @@
               ></textarea>
               <div class="field-foot">
                 <p class="hint" id="plaintext-budget">
-                  最多 9 段 / 702 字节（约 234 个汉字）。每段短码均为纯 GSM-7 字符，长度 ≤150。
+                  推荐单条大码：最多 800 个汉字（2400 字节，≤4000 字符）。超过后自动改用分段模式，最多 99 段 / 8296 字节（约 2765 个汉字）。
                 </p>
               </div>
               <p class="field-warning" id="plaintext-warning" hidden></p>
@@ -196,7 +196,7 @@
               <button type="button" class="btn btn--quiet" id="encrypt-clear">清空输入</button>
             </div>
             <p class="action-note">
-              不会自动读取剪贴板，也不会自动发送。生成后请手动复制短码并发送。
+              不会自动读取剪贴板，也不会自动发送。生成后请手动复制大码或分段短码并发送。
             </p>
           </form>
 
@@ -204,10 +204,10 @@
             <div class="result-top">
               <div>
                 <p class="eyebrow">SEALED / 已生成</p>
-                <h2 id="encrypt-summary">共 0 段 · 预计 0 条短信</h2>
+                <h2 id="encrypt-summary">单条大码 · 共 0 字符</h2>
               </div>
               <button type="button" class="btn btn--ghost" id="encrypt-copy-all">
-                复制全部
+                复制大码
               </button>
             </div>
 
@@ -222,8 +222,8 @@
               </div>
             </div>
 
-            <p class="result-note">
-              每段都是一条独立短信长度（≤150 字符）。逐段复制发送即可，顺序不限；不要改动短码内容。
+            <p class="result-note" id="encrypt-result-note">
+              单条大码可直接复制整段发送；整段较长时应改用聊天 App 发送。不要改动短码内容。
             </p>
             <ol class="segment-list" id="encrypt-segments"></ol>
           </section>
@@ -243,7 +243,7 @@
               <h2>粘回短码，还原原文</h2>
             </div>
             <p class="panel-desc">
-              可一次粘贴 1–N 段，自动识别 FX1 帧头；顺序、大小写、空白与重复段都不会妨碍还原。
+              可一次粘贴 FX2 单条大码、FX2 多段短码或旧版 FX1 短码，自动按前缀识别；顺序、大小写、空白与重复段都不会妨碍还原。
             </p>
           </div>
 
@@ -251,13 +251,13 @@
             <div class="field">
               <div class="field-top">
                 <label for="codes">短码</label>
-                <span class="counter">支持多段混合粘贴</span>
+                <span class="counter">支持 FX2 单条 / 多段与 FX1</span>
               </div>
               <textarea
                 id="codes"
                 name="codes"
                 rows="6"
-                placeholder="粘贴 FX1-XXXXXX-1/N-… 短码。可含空格、换行、重复段或乱序。"
+                placeholder="粘贴 FX2-XXXXXX-1/1-… 单条大码、FX2-XXXXXX-01/N-… 分段短码或旧版 FX1 短码。可含空格、换行、重复段或乱序。"
                 spellcheck="false"
                 autocapitalize="off"
                 autocomplete="off"
@@ -403,7 +403,7 @@
               </li>
               <li>
                 <strong>容量限制。</strong>
-                最多 9 段 / 702 字节（约 234 个汉字）；内容更长时请直接用聊天 App 发送。
+                单条大码最多 800 个汉字（2400 字节）；超过后自动改用分段模式，最多 99 段 / 8296 字节（约 2765 个汉字）；再长请直接用聊天 App 发送。旧版 FX1 短码仍可正常还原。
               </li>
             </ul>
           </details>
@@ -411,9 +411,9 @@
       </main>
 
       <footer class="site-footer">
-        <span class="footer-brand mono">FX1 v0.1.0</span>
+        <span class="footer-brand mono">FX1 v0.2.0</span>
         <span>本地短码密件 · 无后端 · 无账号</span>
-        <span class="footer-note">协议 v1 · Argon2id + XChaCha20-Poly1305</span>
+        <span class="footer-note">协议 FX2 + FX1 兼容 · Argon2id + XChaCha20-Poly1305</span>
       </footer>
     </div>
 
