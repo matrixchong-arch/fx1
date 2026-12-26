@@ -1,15 +1,15 @@
 /* 密笺 service worker — generated at build time. */
-const VERSION = "mijian-2.0.0-141c97516494-2";
+const VERSION = "mijian-2.0.1-38c546034839";
 const PRECACHE = [
   "./",
   "./assets/crypto.worker-CTpj_6E1.js",
-  "./assets/index-BHeawIEB.css",
-  "./assets/index-CJSaxHSy.js",
+  "./assets/index-CcnbcCUf.js",
+  "./assets/index-D9-p-zWf.css",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
   "./icons/icon-maskable-512.png",
   "./index.html",
-  "./manifest.webmanifest?v=2.0.0"
+  "./manifest.webmanifest"
 ];
 const CACHE_PREFIX = 'mijian-precache-';
 const LEGACY_CACHE_PREFIX = 'fx1-precache-';

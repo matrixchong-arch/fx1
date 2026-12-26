@@ -17,26 +17,16 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="密笺" />
     <title>密笺 · 本地加密短码</title>
-    <link rel="manifest" href="./manifest.webmanifest?v=2.0.0" />
+    <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
     <link rel="apple-touch-icon" href="./icons/icon-192.png" />
-    <script type="module" crossorigin src="./assets/index-CJSaxHSy.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-BHeawIEB.css">
+    <script type="module" crossorigin src="./assets/index-CcnbcCUf.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-D9-p-zWf.css">
   </head>
   <body>
     <div class="page-shell">
       <header class="hero">
         <div class="hero-top">
-          <a class="brand" href="./" aria-label="密笺">
-            <span class="brand-mark" aria-hidden="true">
-              <span class="brand-mark-bars"><i></i><i></i><i></i></span>
-              <span class="brand-mark-text">密</span>
-            </span>
-            <span class="brand-copy">
-              <span class="brand-kicker">本地加密 · Base32 短码</span>
-              <span class="brand-name">密笺</span>
-            </span>
-          </a>
           <div class="net-pill" id="net-pill" title="加解密均在当前设备完成">
             <span class="net-dot" aria-hidden="true"></span>
             <span id="net-text">本机运算</span>
@@ -47,10 +37,6 @@
           <p class="hero-eyebrow">密笺 2.0 · SEALED NOTE FOR CHAT</p>
           <h1>密笺</h1>
           <p class="hero-tagline">把私密文字，<em>封成加密大码。</em></p>
-          <p class="hero-lede">
-            输入文字和双方共享的口令，在浏览器本地加密：800 个汉字以内生成一条 FX2 单条大码，
-            更长内容自动改用分段短码。手动粘到聊天或短信里发给对方；对方把短码粘回来、输入同一口令即可还原。
-          </p>
         </div>
 
         <div class="boundary-strip" role="note" aria-label="安全边界摘要">
@@ -108,9 +94,6 @@
               <p class="eyebrow">ENCRYPT / 加密</p>
               <h2>写一段话，封成短码</h2>
             </div>
-            <p class="panel-desc">
-              Web Worker 中运行 Argon2id（64 MiB · 3 轮），再用 XChaCha20-Poly1305 加密：800 个汉字以内生成一条 FX2 单条大码，超出自动改用分段模式。
-            </p>
           </div>
 
           <form id="encrypt-form" class="form-card" novalidate autocomplete="off">
@@ -375,13 +358,13 @@
         </section>
 
         <section class="boundary-details" aria-labelledby="boundary-title">
-          <details open>
-            <summary id="boundary-title">
+          <details id="boundary-disclosure">
+            <summary id="boundary-title" aria-expanded="false" aria-controls="boundary-list">
               <span class="summary-mark" aria-hidden="true">!</span>
               <span>安全边界与已知限制</span>
               <span class="summary-hint">使用前请读</span>
             </summary>
-            <ul class="boundary-list">
+            <ul class="boundary-list" id="boundary-list">
               <li>
                 <strong>本地加密，不上传服务器。</strong>
                 密钥派生与加解密全部在当前浏览器完成；无后端、无账号、无 API Key，安装为 PWA 后可离线使用。
