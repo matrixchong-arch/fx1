@@ -1,5 +1,5 @@
 /* 密笺 service worker — generated at build time. */
-const VERSION = "mijian-2.0.1-38c546034839";
+const VERSION = "mijian-2.0.1-23da378d3ed9";
 const PRECACHE = [
   "./",
   "./assets/crypto.worker-CTpj_6E1.js",
